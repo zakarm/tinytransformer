@@ -1,33 +1,52 @@
-CXX      := g++
-CXXFLAGS := -std=c++17 -Wall -Wextra -I include -I .
+CXX       ?= g++
+CXXFLAGS  ?= -O2
+ALL_FLAGS := $(CXXFLAGS) -std=c++17 -Wall -Wextra -I include -I . -MMD -MP
 
-SRC_DIR  := src
 BUILD_DIR := build
-LIB      := libtinytransformer.a
+LIB       := libtinytransformer.a
+TARGET    := tinytransformer
+TESTS     := $(BUILD_DIR)/run_tests
 
-SRCS     := $(wildcard $(SRC_DIR)/*.cpp)
-OBJS     := $(patsubst $(SRC_DIR)/%.cpp, $(BUILD_DIR)/%.o, $(SRCS))
+SRCS := $(wildcard src/*.cpp)
+OBJS := $(patsubst src/%.cpp, $(BUILD_DIR)/%.o, $(SRCS))
 
-MAIN_SRC := main.cpp
-TARGET   := tinytransformer
+.PHONY: all lib test sanitize clean
 
-.PHONY: all lib clean
+all: $(TARGET)
 
-all: lib $(if $(wildcard $(MAIN_SRC)), $(TARGET))
+lib: $(LIB)
 
-lib: $(BUILD_DIR) $(LIB)
+test: $(TESTS)
+	./$(TESTS)
+
+# Rebuilds everything with memory and undefined-behaviour checks, then runs the tests.
+sanitize:
+	$(MAKE) clean
+	$(MAKE) test CXXFLAGS="-O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all"
+	$(MAKE) clean
 
 $(LIB): $(OBJS)
 	ar rcs $@ $^
 
-$(TARGET): $(MAIN_SRC) $(LIB)
-	$(CXX) $(CXXFLAGS) $< -L. -ltinytransformer -o $@
+$(TARGET): $(BUILD_DIR)/main.o $(LIB)
+	$(CXX) $(ALL_FLAGS) $< -L. -ltinytransformer -o $@
 
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp
-	$(CXX) $(CXXFLAGS) -c $< -o $@
+$(TESTS): $(BUILD_DIR)/tests.o $(LIB)
+	$(CXX) $(ALL_FLAGS) $< -L. -ltinytransformer -o $@
+
+$(BUILD_DIR)/%.o: src/%.cpp | $(BUILD_DIR)
+	$(CXX) $(ALL_FLAGS) -c $< -o $@
+
+$(BUILD_DIR)/main.o: main.cpp | $(BUILD_DIR)
+	$(CXX) $(ALL_FLAGS) -c $< -o $@
+
+$(BUILD_DIR)/tests.o: tests/tests.cpp | $(BUILD_DIR)
+	$(CXX) $(ALL_FLAGS) -c $< -o $@
 
 $(BUILD_DIR):
-	mkdir -p $(BUILD_DIR)
+	mkdir -p $@
 
 clean:
 	rm -rf $(BUILD_DIR) $(LIB) $(TARGET)
+
+-include $(wildcard $(BUILD_DIR)/*.d)

@@ -1,139 +1,92 @@
 # tinytransformer
 
-A learning project — building a transformer from scratch in C++, step by step.
+[![tests](https://github.com/zakarm/tinytransformer/actions/workflows/tests.yml/badge.svg)](https://github.com/zakarm/tinytransformer/actions/workflows/tests.yml)
 
-The goal is to implement every piece of the transformer architecture by hand, starting from basic matrix operations up to multi-head attention, a feed-forward block, and a KV cache for autoregressive decoding.
+A decoder-only transformer written from scratch in C++17, to learn how each part works. It uses only the standard library.
 
----
+It covers matrix operations, causal multi-head attention, the feed-forward block, positional encoding, a KV cache, and a small complete model that takes token ids and generates new ones.
+
+There is no training code yet. The model starts with random weights, so the text it generates has no meaning.
+
+## Build and run
+
+You need `make` and a C++17 compiler (`g++` or `clang++`).
+
+```bash
+make                # builds libtinytransformer.a and the demo
+./tinytransformer   # runs the demo
+make test           # runs the tests
+make sanitize       # runs the tests with memory checks
+make clean          # removes everything that was built
+```
+
+## Use it in your code
+
+```cpp
+#include "include/transformer.hpp"
+
+// vocab_size, d_model, num_heads, num_layers, d_ff
+Transformer model({32, 16, 4, 2, 32}, /*seed=*/0);
+
+Matrix logits = model.forward({1, 2, 3});              // one row of 32 scores per token
+std::vector<int> ids = model.generate({1, 2, 3}, 8);   // 8 new tokens, with the KV cache
+```
+
+Compile it with `-std=c++17 -I . -I include` and link `libtinytransformer.a`.
 
 ## Architecture
 
 ```
-Input embeddings
-  └── Positional encoding                         ✅
-        └── Matrix ops (matmul, transpose, scale) ✅
-              └── Q * K^T / sqrt(d_k)             ✅
-                    └── Softmax → weights          ✅
-                          └── weights * V          ✅
-                                └── Multi-head    ✅
-                                      └── FFN     ✅
-                                            └── KV Cache ✅
+token ids
+  ──► embedding x sqrt(d_model)
+  ──► + positional encoding
+  ──► N blocks:
+        causal multi-head attention  ──► add & layer norm
+        linear ──► ReLU ──► linear   ──► add & layer norm
+  ──► x embedding^T
+  ──► logits (one score per vocabulary entry)
 ```
 
----
+| Part | File |
+|---|---|
+| Matrix multiply, transpose, scale, add | `src/matrix.cpp` |
+| Softmax, attention, causal mask | `src/attention.cpp` |
+| Multi-head attention with learned projections | `src/multi_head.cpp` |
+| Feed-forward, ReLU, layer norm | `src/feedforward.cpp` |
+| Sinusoidal positional encoding | `src/positional_encoding.cpp` |
+| KV cache | `src/kv_cache.cpp` |
+| Block, complete model, greedy generation | `src/transformer.cpp` |
 
-## Progress
+## The KV cache
 
-| Component | File | Status |
-|---|---|---|
-| Matrix multiply | `src/matrix.cpp` | ✅ done |
-| Transpose | `src/matrix.cpp` | ✅ done |
-| Scale | `src/matrix.cpp` | ✅ done |
-| Softmax | `src/attention.cpp` | ✅ done |
-| Single-head attention | `src/attention.cpp` | ✅ done |
-| Multi-head attention | `src/multi_head.cpp` | ✅ done |
-| Feed-forward + ReLU | `src/feedforward.cpp` | ✅ done |
-| Layer norm | `src/feedforward.cpp` | ✅ done |
-| Residual connections | `main.cpp` | ✅ done |
-| KV Cache | `src/kv_cache.cpp` | ✅ done |
-| Positional encoding | `src/positional_encoding.cpp` | ✅ done |
+Without a cache, each new token means computing the keys and values of all earlier tokens again. The cache keeps them, so only the new token goes through the model:
 
----
-
-## Build
-
-```bash
-make        # builds libtinytransformer.a + tinytransformer binary
-make clean  # removes build artifacts
+```cpp
+std::vector<KVCache> caches(model.blocks.size());        // one per layer
+Matrix a = model.forward_cached({1, 2, 3}, caches);      // the prompt
+Matrix b = model.forward_cached({4}, caches);            // only the new token
 ```
 
-Requires a C++17 compiler (`g++` or `clang++`).
+The tests check that this gives the same logits as running all the tokens together.
 
----
+## How it is tested
 
-## Run
+`make test` checks every part, and compares one complete block with numbers from a separate NumPy version ([`tests/reference.py`](tests/reference.py)).
 
-```bash
-./tinytransformer
-```
+## Limits
 
-The demo has two parts:
+- No training, no tokenizer and no loading of weights.
+- Linear layers have no bias, and layer norm has no learned scale or shift.
+- `Matrix` is a `std::vector` of rows of `double`. This is easy to read, but slow for large models.
 
-### Part 1 — full transformer block
+## Contributing
 
-All 4 tokens processed at once (`"The cat sat down"`, `d_model=8`, 2 heads):
+See [CONTRIBUTING.md](CONTRIBUTING.md), which also lists good first contributions.
 
-```
-After positional encoding:
-  0.900   1.100   0.400   1.800   0.300   1.600   0.200   1.700
-  1.341   1.340   0.300   1.595   0.910   1.100   0.701   1.300
-  1.209   0.184   1.099   1.180   0.720   1.400   0.802   1.100
-  0.841  -0.690   0.896   1.455   0.130   1.900   0.403   1.800
+## Reference
 
-After add & norm (2)  →  transformer block output:
- -0.396  -0.420  -0.908   1.380  -1.012   1.147  -1.031   1.239
-  0.271  -0.151  -1.328   1.698  -0.950   0.588  -1.064   0.936
-  0.259  -1.282  -0.578   1.020  -0.968   1.551  -0.887   0.885
- -0.299  -1.255  -0.461   0.841  -0.896   1.489  -0.764   1.345
-```
+[Attention Is All You Need](https://arxiv.org/abs/1706.03762), Vaswani et al., 2017
 
-```
-x  ──► PositionalEncoding
-    ──► MultiHeadAttention(Q=x, K=x, V=x)
-    ──► Add & LayerNorm   (residual)
-    ──► FeedForward       (linear → ReLU → linear)
-    ──► Add & LayerNorm   (residual)
-    ──► output
-```
+## License
 
-### Part 2 — KV cache (autoregressive decoding)
-
-Same sentence, but tokens arrive one at a time — each new token attends to all previous ones stored in the cache:
-
-```
---- step 0:  "The"   (attends to 1 token)
---- step 1:  "cat"   (attends to 2 tokens)
---- step 2:  "sat"   (attends to 3 tokens)
---- step 3:  "down"  (attends to 4 tokens)
-```
-
-The output at step 3 matches row 3 of Part 1 exactly — proving the cache is correct.
-
-```
-Q (current token) ──► MultiHeadAttention(Q, K_cache, V_cache)
-                  ──► Add & LayerNorm
-                  ──► FeedForward
-                  ──► Add & LayerNorm
-                  ──► output
-         cache.update(K, V) on every step
-```
-
----
-
-## Structure
-
-```
-tinytransformer/
-├── include/
-│   ├── matrix.hpp              # Matrix type + ops
-│   ├── attention.hpp           # softmax, single-head attention
-│   ├── multi_head.hpp          # MultiHeadAttention struct
-│   ├── feedforward.hpp         # relu, layer_norm, feedforward
-│   ├── kv_cache.hpp            # KVCache struct
-│   └── positional_encoding.hpp # sinusoidal positional encoding
-├── src/
-│   ├── matrix.cpp
-│   ├── attention.cpp
-│   ├── multi_head.cpp
-│   ├── feedforward.cpp
-│   ├── kv_cache.cpp
-│   └── positional_encoding.cpp
-├── main.cpp             # end-to-end demo (block + KV cache)
-└── Makefile
-```
-
----
-
-## References
-
-- [Attention Is All You Need](https://arxiv.org/abs/1706.03762) — Vaswani et al., 2017
+[MIT](LICENSE)
