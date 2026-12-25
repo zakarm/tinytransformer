@@ -1,5 +1,7 @@
 #pragma once
-#include "matrix.hpp"
+#include "tinytransformer/matrix.hpp"
+
+namespace tt {
 
 struct KVCache {
     std::vector<Matrix> keys;
@@ -11,3 +13,5 @@ struct KVCache {
     size_t size() const;  // number of cached tokens
     void clear();
 };
+
+}  // namespace tt

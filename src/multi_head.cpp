@@ -1,5 +1,7 @@
-#include "include/multi_head.hpp"
+#include "tinytransformer/multi_head.hpp"
 #include <stdexcept>
+
+namespace tt {
 
 static Matrix identity(int n) {
     Matrix I(n, std::vector<double>(n, 0.0));
@@ -64,3 +66,5 @@ Matrix MultiHeadAttention::forward_cached(const Matrix& X, KVCache& cache) const
     cache.update(matmul(X, this->W_k), matmul(X, this->W_v));
     return attend(matmul(X, this->W_q), cache.get_keys(), cache.get_values(), true);
 }
+
+}  // namespace tt

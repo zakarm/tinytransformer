@@ -1,8 +1,10 @@
-#include "include/transformer.hpp"
+#include "tinytransformer/transformer.hpp"
 #include <algorithm>
 #include <cmath>
 #include <random>
 #include <stdexcept>
+
+namespace tt {
 
 TransformerBlock::TransformerBlock(int num_heads, int d_model, int d_ff)
     : mha(num_heads, d_model),
@@ -85,3 +87,5 @@ std::vector<int> Transformer::generate(std::vector<int> tokens, int max_new_toke
     }
     return tokens;
 }
+
+}  // namespace tt

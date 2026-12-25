@@ -1,0 +1,32 @@
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  release:
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: The tag, the code and the changelog have the same version
+        run: |
+          grep -qF "VERSION ${TAG#v} " CMakeLists.txt
+          grep -qxF "## ${TAG#v}" CHANGELOG.md
+      - name: Publish the release with its part of the changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v title="## ${TAG#v}" '$0 == title {on=1; next} /^## /{on=0} on' CHANGELOG.md > notes.md
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md

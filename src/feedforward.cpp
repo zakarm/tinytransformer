@@ -1,7 +1,9 @@
-#include "./include/feedforward.hpp"
+#include "tinytransformer/feedforward.hpp"
 #include <algorithm>
 #include <cmath>
 #include <numeric>
+
+namespace tt {
 
 Matrix relu(const Matrix& X){
     Matrix result = X;
@@ -39,3 +41,5 @@ Matrix feedforward(const Matrix& X, const Matrix& W1, const Matrix& W2) {
 
     return matmul(activated, W2);
 }
+
+}  // namespace tt

@@ -1,6 +1,6 @@
 CXX       ?= g++
 CXXFLAGS  ?= -O2
-ALL_FLAGS := $(CXXFLAGS) -std=c++17 -Wall -Wextra -I include -I . -MMD -MP
+ALL_FLAGS := $(CXXFLAGS) -std=c++17 -Wall -Wextra -I include -MMD -MP
 
 BUILD_DIR := build
 LIB       := libtinytransformer.a
@@ -37,7 +37,7 @@ $(TESTS): $(BUILD_DIR)/tests.o $(LIB)
 $(BUILD_DIR)/%.o: src/%.cpp | $(BUILD_DIR)
 	$(CXX) $(ALL_FLAGS) -c $< -o $@
 
-$(BUILD_DIR)/main.o: main.cpp | $(BUILD_DIR)
+$(BUILD_DIR)/main.o: examples/demo.cpp | $(BUILD_DIR)
 	$(CXX) $(ALL_FLAGS) -c $< -o $@
 
 $(BUILD_DIR)/tests.o: tests/tests.cpp | $(BUILD_DIR)
