@@ -111,7 +111,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch and commit rules, and for 
 
 An open source project by [Apollume](https://apollume.com), an AI engineering studio. Created by [Zakariae Mrabet](https://github.com/zakarm).
 
-More from Apollume: [CGLib](https://github.com/zakarm/cglib), camera calibration and measuring on a flat surface, in Python.
+More from Apollume: [CGLib](https://github.com/Apollume-Labs/CGLib), camera calibration and measuring on a flat surface, in Python.
 
 ## License
 
