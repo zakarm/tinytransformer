@@ -8,5 +8,6 @@ struct KVCache {
     void update(const Matrix& K, const Matrix& V);
     Matrix get_keys()   const;
     Matrix get_values() const;
+    size_t size() const;  // number of cached tokens
     void clear();
 };

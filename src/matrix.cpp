@@ -1,8 +1,19 @@
 #include "include/matrix.hpp"
 #include <iostream>
 #include <cstdio>
+#include <stdexcept>
+
+// Throws unless M is a non-empty rectangle.
+static void check_matrix(const Matrix& M, const char* op) {
+    if (M.empty() || M[0].empty())
+        throw std::invalid_argument(std::string(op) + ": empty matrix");
+    for (const auto& row : M)
+        if (row.size() != M[0].size())
+            throw std::invalid_argument(std::string(op) + ": rows have different lengths");
+}
 
 Matrix transpose(const Matrix& A) {
+    check_matrix(A, "transpose");
     std::vector<std::vector<double>> result(A[0].size(), std::vector<double>(A.size()));
     for (size_t i = 0; i < A.size(); i++) {
         for (size_t j = 0; j < A[i].size(); j++) {
@@ -13,6 +24,11 @@ Matrix transpose(const Matrix& A) {
 }
 
 Matrix matmul(const Matrix& A, const Matrix& B) {
+    check_matrix(A, "matmul");
+    check_matrix(B, "matmul");
+    if (A[0].size() != B.size())
+        throw std::invalid_argument("matmul: columns of A must equal rows of B");
+
     size_t rows  = A.size();
     size_t cols  = B[0].size();
     size_t inner = B.size();
@@ -31,12 +47,26 @@ Matrix matmul(const Matrix& A, const Matrix& B) {
 
 Matrix scale(const Matrix& A, double s)
 {
+    check_matrix(A, "scale");
     std::vector<std::vector<double>> result(A.size(), std::vector<double>(A[0].size()));
     for (size_t i = 0; i < A.size(); i++){
         for (size_t j = 0; j < A[i].size(); j++){
             result[i][j] = A[i][j] * s;
         }
     }
+    return result;
+}
+
+Matrix add(const Matrix& A, const Matrix& B) {
+    check_matrix(A, "add");
+    check_matrix(B, "add");
+    if (A.size() != B.size() || A[0].size() != B[0].size())
+        throw std::invalid_argument("add: shapes differ");
+
+    Matrix result = A;
+    for (size_t i = 0; i < A.size(); i++)
+        for (size_t j = 0; j < A[i].size(); j++)
+            result[i][j] += B[i][j];
     return result;
 }
 

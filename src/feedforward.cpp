@@ -1,4 +1,6 @@
 #include "./include/feedforward.hpp"
+#include <algorithm>
+#include <cmath>
 #include <numeric>
 
 Matrix relu(const Matrix& X){
@@ -21,7 +23,7 @@ Matrix layer_norm(const Matrix& X) {
             variance += (v - mean) * (v - mean);
         }
         variance /= row.size();
-        double std_dev = sqrt(variance);
+        double std_dev = std::sqrt(variance);
 
         for (double& v : row) {
             v = (v - mean) / (std_dev + 1e-6);
@@ -35,9 +37,5 @@ Matrix feedforward(const Matrix& X, const Matrix& W1, const Matrix& W2) {
 
     Matrix activated = relu(hidden);
 
-    Matrix result = matmul(activated, W2);
-
-    result = layer_norm(result);
-
-    return result;
+    return matmul(activated, W2);
 }
