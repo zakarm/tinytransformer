@@ -7,7 +7,7 @@ For a new feature or a large change, open an issue first, so we can agree on it 
 ## Set up
 
 ```bash
-git clone https://github.com/zakarm/tinytransformer
+git clone https://github.com/Apollume-Labs/tinytransformer
 cd tinytransformer
 make test
 ```

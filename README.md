@@ -2,7 +2,7 @@
 
 # tinytransformer
 
-[![tests](https://github.com/zakarm/tinytransformer/actions/workflows/tests.yml/badge.svg)](https://github.com/zakarm/tinytransformer/actions/workflows/tests.yml)
+[![tests](https://github.com/Apollume-Labs/tinytransformer/actions/workflows/tests.yml/badge.svg)](https://github.com/Apollume-Labs/tinytransformer/actions/workflows/tests.yml)
 
 A decoder-only transformer written from scratch in C++17, to learn how each part works. It uses only the standard library.
 
@@ -41,7 +41,7 @@ With CMake, add it to your `CMakeLists.txt`:
 ```cmake
 include(FetchContent)
 FetchContent_Declare(tinytransformer
-  GIT_REPOSITORY https://github.com/zakarm/tinytransformer
+  GIT_REPOSITORY https://github.com/Apollume-Labs/tinytransformer
   GIT_TAG main)
 FetchContent_MakeAvailable(tinytransformer)
 
