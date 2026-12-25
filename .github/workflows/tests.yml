@@ -4,12 +4,17 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
 
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  test:
+  make:
     strategy:
       fail-fast: false
       matrix:
@@ -20,8 +25,39 @@ jobs:
     runs-on: ${{ matrix.os }}
     env:
       CXX: ${{ matrix.cxx }}
+      CXXFLAGS: -O2 -Werror
     steps:
       - uses: actions/checkout@v7
       - run: make test
       - run: make && ./tinytransformer
       - run: make sanitize
+
+  cmake:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: cmake -S . -B build -DTT_WARNINGS_AS_ERRORS=ON
+      - run: cmake --build build --config Release
+      - run: ctest --test-dir build -C Release --output-on-failure
+
+  reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: pip install numpy
+      - name: The numbers in tests.cpp are the ones NumPy gives
+        run: |
+          python tests/reference.py > expected.txt
+          while IFS= read -r line; do grep -qF -- "$line" tests/tests.cpp; done < expected.txt
+
+  # One name to require in the branch rules, whatever the matrix contains.
+  all-tests:
+    if: always()
+    needs: [make, cmake, reference]
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.make.result }} ${{ needs.cmake.result }} ${{ needs.reference.result }}" = "success success success"

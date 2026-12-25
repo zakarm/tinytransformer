@@ -1,7 +1,9 @@
-#include "include/matrix.hpp"
+#include "tinytransformer/matrix.hpp"
 #include <iostream>
 #include <cstdio>
 #include <stdexcept>
+
+namespace tt {
 
 // Throws unless M is a non-empty rectangle.
 static void check_matrix(const Matrix& M, const char* op) {
@@ -78,3 +80,5 @@ void print_matrix(const std::string& name, const Matrix& M) {
     }
     std::cout << "\n";
 }
+
+}  // namespace tt

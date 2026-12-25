@@ -1,7 +1,9 @@
-#include "include/transformer.hpp"
+#include "tinytransformer/transformer.hpp"
 #include <algorithm>
 #include <cmath>
 #include <iostream>
+
+using namespace tt;
 
 static Matrix identity(int n) {
     Matrix I(n, std::vector<double>(n, 0.0));

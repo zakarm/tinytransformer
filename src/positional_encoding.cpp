@@ -1,5 +1,7 @@
-#include "./include/positional_encoding.hpp"
+#include "tinytransformer/positional_encoding.hpp"
 #include <cmath>
+
+namespace tt {
 
 Matrix positional_encoding(int seq_len, int d_model, int offset) {
     Matrix PE(seq_len, std::vector<double>(d_model, 0.0));
@@ -17,3 +19,5 @@ Matrix positional_encoding(int seq_len, int d_model, int offset) {
 Matrix add_positional_encoding(const Matrix& X, int offset) {
     return add(X, positional_encoding(X.size(), X[0].size(), offset));
 }
+
+}  // namespace tt

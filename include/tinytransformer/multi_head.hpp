@@ -1,6 +1,8 @@
 #pragma once
-#include "attention.hpp"
-#include "kv_cache.hpp"
+#include "tinytransformer/attention.hpp"
+#include "tinytransformer/kv_cache.hpp"
+
+namespace tt {
 
 struct MultiHeadAttention {
     int num_heads;
@@ -22,3 +24,5 @@ struct MultiHeadAttention {
 private:
     Matrix attend(const Matrix& q, const Matrix& k, const Matrix& v, bool causal) const;
 };
+
+}  // namespace tt

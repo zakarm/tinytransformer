@@ -1,4 +1,6 @@
-#include "include/kv_cache.hpp"
+#include "tinytransformer/kv_cache.hpp"
+
+namespace tt {
 
 void KVCache::update(const Matrix& K, const Matrix& V) {
     this->keys.push_back(K);
@@ -31,3 +33,5 @@ void KVCache::clear() {
     this->keys.clear();
     this->values.clear();
 }
+
+}  // namespace tt

@@ -1,9 +1,11 @@
 // A small test program without a test framework. Exit code 0 means every check passed.
-#include "include/transformer.hpp"
+#include "tinytransformer/transformer.hpp"
 #include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
+
+using namespace tt;
 
 static int failures = 0;
 

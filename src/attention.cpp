@@ -1,9 +1,11 @@
-#include "include/attention.hpp"
+#include "tinytransformer/attention.hpp"
 #include <cmath>
 #include <algorithm>
 #include <limits>
 #include <numeric>
 #include <stdexcept>
+
+namespace tt {
 
 Matrix softmax(const Matrix& A) {
     Matrix result = A;
@@ -43,3 +45,5 @@ Matrix attention(const Matrix& Q, const Matrix& K, const Matrix& V, bool causal)
     Matrix weights = softmax(scaled);
     return matmul(weights, V);
 }
+
+}  // namespace tt

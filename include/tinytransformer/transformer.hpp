@@ -1,7 +1,9 @@
 #pragma once
-#include "feedforward.hpp"
-#include "multi_head.hpp"
-#include "positional_encoding.hpp"
+#include "tinytransformer/feedforward.hpp"
+#include "tinytransformer/multi_head.hpp"
+#include "tinytransformer/positional_encoding.hpp"
+
+namespace tt {
 
 // One decoder block: attention -> add & norm -> feed-forward -> add & norm.
 struct TransformerBlock {
@@ -41,3 +43,5 @@ struct Transformer {
     // Adds the highest-scoring token, max_new_tokens times.
     std::vector<int> generate(std::vector<int> tokens, int max_new_tokens, bool use_cache = true) const;
 };
+
+}  // namespace tt
