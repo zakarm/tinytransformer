@@ -21,6 +21,12 @@ Matrix KVCache::get_values() const {
     return result;
 }
 
+size_t KVCache::size() const {
+    size_t tokens = 0;
+    for (const auto& K : this->keys) tokens += K.size();
+    return tokens;
+}
+
 void KVCache::clear() {
     this->keys.clear();
     this->values.clear();

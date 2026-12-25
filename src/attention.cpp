@@ -1,7 +1,9 @@
 #include "include/attention.hpp"
 #include <cmath>
 #include <algorithm>
+#include <limits>
 #include <numeric>
+#include <stdexcept>
 
 Matrix softmax(const Matrix& A) {
     Matrix result = A;
@@ -19,11 +21,25 @@ Matrix softmax(const Matrix& A) {
     return result;
 }
 
-Matrix attention(const Matrix& Q, const Matrix& K, const Matrix& V) {
+Matrix attention(const Matrix& Q, const Matrix& K, const Matrix& V, bool causal) {
+    if (K.empty() || K.size() != V.size())
+        throw std::invalid_argument("attention: K and V must have the same number of rows");
+    if (causal && Q.size() > K.size())
+        throw std::invalid_argument("attention: causal needs at least as many keys as queries");
+
     int d_k = K[0].size();
 
     Matrix scores = matmul(Q, transpose(K));
-    Matrix scaled  = scale(scores, 1.0 / sqrt(d_k));
+    Matrix scaled  = scale(scores, 1.0 / std::sqrt(d_k));
+
+    if (causal) {
+        // With a cache, Q holds only the newest tokens: row i of Q is token past + i.
+        size_t past = K.size() - Q.size();
+        for (size_t i = 0; i < scaled.size(); i++)
+            for (size_t j = past + i + 1; j < scaled[i].size(); j++)
+                scaled[i][j] = -std::numeric_limits<double>::infinity();
+    }
+
     Matrix weights = softmax(scaled);
     return matmul(weights, V);
 }
