@@ -1,3 +1,5 @@
+![Apollume tinytransformer. A transformer written from scratch in C++17, to learn how each part works. Created by Zakariae Mrabet.](.github/images/banner.png)
+
 # tinytransformer
 
 [![tests](https://github.com/zakarm/tinytransformer/actions/workflows/tests.yml/badge.svg)](https://github.com/zakarm/tinytransformer/actions/workflows/tests.yml)
@@ -104,6 +106,12 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch and commit rules, and for 
 ## Reference
 
 [Attention Is All You Need](https://arxiv.org/abs/1706.03762), Vaswani et al., 2017
+
+## About
+
+An open source project by [Apollume](https://apollume.com), an AI engineering studio. Created by [Zakariae Mrabet](https://github.com/zakarm).
+
+More from Apollume: [CGLib](https://github.com/zakarm/cglib), camera calibration and measuring on a flat surface, in Python.
 
 ## License
 
