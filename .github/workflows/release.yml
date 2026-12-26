@@ -29,4 +29,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           awk -v title="## ${TAG#v}" '$0 == title {on=1; next} /^## /{on=0} on' CHANGELOG.md > notes.md
-          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md
+          # A release made on the GitHub website already exists when this runs.
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TAG" --notes-file notes.md
+          else
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md
+          fi
